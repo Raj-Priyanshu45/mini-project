@@ -17,14 +17,27 @@ public class AudioValidator {
 
     public void validate(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Audio file is required");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Audio file is required");
         }
+
         if (file.getSize() > MAX_BYTES) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Audio must be 10MB or smaller");
+            throw new ResponseStatusException(
+                    HttpStatus.PAYLOAD_TOO_LARGE, "Audio must be 10MB or smaller");
         }
+
         String type = file.getContentType();
-        if (type == null || !ALLOWED_TYPES.contains(type.toLowerCase())) {
-            throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+
+        if (type == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Audio type is missing");
+        }
+
+        type = type.toLowerCase().split(";")[0].trim();
+
+        if (!ALLOWED_TYPES.contains(type)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                     "Unsupported audio type: " + type);
         }
     }

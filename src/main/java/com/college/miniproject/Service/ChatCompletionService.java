@@ -96,4 +96,20 @@ public class ChatCompletionService {
         Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
         return (String) message.get("content");
     }
+
+    public String respondOnce(String userMessage) {
+        List<Map<String, String>> payloadMessages = List.of(
+                Map.of("role", "system", "content", SYSTEM_PROMPT),
+                Map.of("role", "user", "content", userMessage)
+        );
+
+        Map<String, Object> response = webClient.post()
+                .uri("/chat/completions")
+                .bodyValue(Map.of("model", model, "messages", payloadMessages))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                .block();
+
+        return extractReply(response);
+    }
 }
